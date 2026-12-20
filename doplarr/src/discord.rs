@@ -258,16 +258,13 @@ pub async fn update_search_results_component(
 ) -> anyhow::Result<()> {
     let dropdown = dropdown_options_to_select_menu(options, &[], "result", uuid, None, false, None);
 
-    let component = ContainerBuilder::new()
-        .accent_color(Some(ACCENT_COLOR))
-        .component(TextDisplayBuilder::new("# Search Results").build())
-        .component(SeparatorBuilder::new().build())
-        .component(dropdown)
-        .build()
-        .into();
-
-    // And update the interaction with discord
-    update_interaction_component(client, application_id, interaction_token, component).await?;
+    // DIAGNOSTIC (iOS): legacy message (content + action row), no IS_COMPONENTS_V2
+    client
+        .interaction(application_id)
+        .update_response(interaction_token)
+        .content(Some("**Search Results**"))
+        .components(Some(&[Component::ActionRow(dropdown)]))
+        .await?;
     Ok(())
 }
 
@@ -277,12 +274,12 @@ pub async fn update_string_message(
     application_id: Id<ApplicationMarker>,
     interaction_token: &str,
 ) -> anyhow::Result<()> {
-    let component = ContainerBuilder::new()
-        .accent_color(Some(ACCENT_COLOR))
-        .component(TextDisplayBuilder::new(content).build())
-        .build()
-        .into();
-    update_interaction_component(client, application_id, interaction_token, component).await?;
+    // DIAGNOSTIC (iOS): legacy plain-content message, no IS_COMPONENTS_V2
+    client
+        .interaction(application_id)
+        .update_response(interaction_token)
+        .content(Some(content))
+        .await?;
     Ok(())
 }
 
